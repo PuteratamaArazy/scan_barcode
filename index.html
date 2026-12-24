@@ -109,6 +109,7 @@
     }
 
     /* Filter presets for live video preview */
+    .filter-glow { filter: brightness(1.15) contrast(0.94) saturate(1.16) sepia(0.04); }
     .filter-gold { filter: sepia(0.22) contrast(1.06) brightness(1.04) saturate(1.18) hue-rotate(-6deg); }
     .filter-pop { filter: contrast(1.12) saturate(1.42) brightness(1.04); }
     .filter-mono { filter: grayscale(1) contrast(1.22) brightness(1.02); }
@@ -163,7 +164,7 @@
 
       </div>
 
-      <div class="my-auto py-8 text-center">
+      <div class="my-auto py-5 text-center">
         <p id="welcomeDate" class="mb-2 text-xs uppercase tracking-[0.22em] text-[#e6c27a]/90">04 April 2027</p>
         <h1 id="welcomeEventTitle" class="font-serif-display text-4xl font-medium leading-tight tracking-tight text-[#f7f3eb]">
           Pernikahan Arazy &amp; Fitri
@@ -173,7 +174,7 @@
         </p>
 
         <!-- Minimal disposable camera illustration card -->
-        <div class="mx-auto mt-7 w-full max-w-xs rounded-2xl border border-amber-200/20 bg-gradient-to-b from-[#1f1c17] to-[#14120f] p-4 shadow-2xl">
+        <div class="mx-auto mt-5 w-full max-w-xs rounded-2xl border border-amber-200/20 bg-gradient-to-b from-[#1f1c17] to-[#14120f] p-4 shadow-2xl">
           <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-[#a69d8f]">
             <span class="font-mono-film text-[#e6c27a]">ISO 400</span>
             <span id="welcomeModeBadge" class="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] text-emerald-300">Terhubung ke Album</span>
@@ -192,7 +193,22 @@
           </div>
         </div>
 
-        <form id="formCheckIn" class="mx-auto mt-7 max-w-xs space-y-3 text-left">
+        <!-- 5 Optional Photo Rules -->
+        <div class="mx-auto mt-4 w-full max-w-xs rounded-2xl border border-white/10 bg-[#15130f]/90 p-3.5 text-left">
+          <div class="mb-2 flex items-center justify-between">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e6c27a]">Ide Foto</p>
+            <span class="text-[10px] text-[#8d8476]">Bebas / Opsional</span>
+          </div>
+          <ol class="space-y-1 text-[11.5px] leading-snug text-[#d5cbbd]">
+            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">1.</span><span>Foto <em>candid</em> pengantin</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">2.</span><span>Foto dekorasi &amp; suasana acara</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">3.</span><span>Foto <em>selfie</em> terbaikmu</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">4.</span><span>Foto bareng keluarga atau teman</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">5.</span><span>Momen lucu atau tak terduga</span></li>
+          </ol>
+        </div>
+
+        <form id="formCheckIn" class="mx-auto mt-5 max-w-xs space-y-3 text-left">
           <label for="inputGuestName" class="block text-xs font-medium text-[#d5cbbd]">Namamu (akan muncul di nama file foto)</label>
           <input
             id="inputGuestName"
@@ -256,7 +272,7 @@
 
       <!-- Viewfinder area -->
       <div class="relative mx-3 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[#12100d]">
-        <video id="cameraVideo" autoplay playsinline muted class="h-full w-full object-cover filter-gold"></video>
+        <video id="cameraVideo" autoplay playsinline muted class="h-full w-full object-cover filter-glow"></video>
 
         <!-- Fallback state if camera unavailable/blocked -->
         <div id="cameraFallback" class="hidden absolute inset-0 flex-col items-center justify-center bg-gradient-to-b from-[#1a1712] to-[#0f0d0a] px-6 text-center">
@@ -477,6 +493,7 @@
     const MAX_RETRIES = 2;
 
     const FILM_FILTERS = [
+      { id: 'glow', name: 'Glow', css: 'filter-glow', desc: 'Mulus, cerah & merona', swatch: 'linear-gradient(135deg,#fff1f2,#fbcfe8,#fde68a)' },
       { id: 'gold', name: 'Gold', css: 'filter-gold', desc: 'Hangat keemasan', swatch: 'linear-gradient(135deg,#f6d365,#fda085)' },
       { id: 'pop', name: 'Pop', css: 'filter-pop', desc: 'Warna cerah', swatch: 'linear-gradient(135deg,#ff6b6b,#feca57)' },
       { id: 'mono', name: 'Mono', css: 'filter-mono', desc: 'Hitam putih klasik', swatch: 'linear-gradient(135deg,#f5f5f5,#2d2d2d)' },
@@ -492,7 +509,7 @@
 
     let config = loadConfig();
     let guestName = '';
-    let selectedFilter = 'gold';
+    let selectedFilter = 'glow';
     let facingMode = 'environment';
     let mediaStream = null;
     let photos = []; // { id, shotNumber, dataUrl, filter, sizeBytes, fileName, createdAt, status: 'demo'|'pending'|'uploading'|'uploaded'|'failed', viewUrl? }
@@ -933,15 +950,25 @@
     // FILTER BAKING & AUTOMATIC COMPRESSION
     // =========================================================================
     function applyCanvasFilter(ctx, w, h, filterId) {
-      // Soft film vignette
+      // Soft film vignette (very light on Glow so photo stays bright & radiant)
       const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.72);
       grad.addColorStop(0, 'rgba(0,0,0,0)');
-      grad.addColorStop(1, filterId === 'original' ? 'rgba(0,0,0,0.08)' : 'rgba(0,0,0,0.28)');
+      const edgeAlpha = (filterId === 'original' || filterId === 'glow') ? 0.08 : 0.28;
+      grad.addColorStop(1, `rgba(0,0,0,${edgeAlpha})`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle warm/cool color wash so filters also work in browsers without ctx.filter
-      if (filterId === 'gold') {
+      // Subtle warm/cool/beauty color wash so filters also work on browsers without ctx.filter (e.g. older iOS Safari)
+      if (filterId === 'glow') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgba(255, 246, 244, 0.13)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(255, 192, 198, 0.085)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      } else if (filterId === 'gold') {
         ctx.fillStyle = 'rgba(245, 194, 98, 0.12)';
         ctx.fillRect(0, 0, w, h);
       } else if (filterId === 'night') {
@@ -968,6 +995,7 @@
 
     function getCanvasFilterString(filterId) {
       switch (filterId) {
+        case 'glow': return 'brightness(1.12) contrast(0.94) saturate(1.16) sepia(0.04)';
         case 'gold': return 'sepia(0.22) contrast(1.06) brightness(1.04) saturate(1.18)';
         case 'pop': return 'contrast(1.12) saturate(1.42) brightness(1.04)';
         case 'mono': return 'grayscale(1) contrast(1.22) brightness(1.02)';
@@ -1003,9 +1031,26 @@
       }
       ctx.drawImage(source, 0, 0, w, h);
 
-      // Reset transform & filter for vignette & date stamp
+      // Reset transform & filter
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if ('filter' in ctx) ctx.filter = 'none';
+
+      // Soft skin-smoothing & luminous diffusion pass for Glow filter (compatible with iOS & Android)
+      if (selectedFilter === 'glow') {
+        const sw = Math.max(16, Math.round(w * 0.22));
+        const sh = Math.max(16, Math.round(h * 0.22));
+        const soft = document.createElement('canvas');
+        soft.width = sw;
+        soft.height = sh;
+        const sctx = soft.getContext('2d');
+        sctx.drawImage(canvas, 0, 0, sw, sh);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.20;
+        ctx.drawImage(soft, 0, 0, w, h);
+        ctx.restore();
+      }
+
       applyCanvasFilter(ctx, w, h, selectedFilter);
 
       const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
