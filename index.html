@@ -151,30 +151,107 @@
     <div id="flashOverlay" class="pointer-events-none fixed inset-0 z-40 bg-white opacity-0"></div>
 
     <!-- ======================== -->
-    <!-- VIEW 1: WELCOME / CHECK-IN -->
+    <!-- SLIDE 1: IDE FOTO (AWAL) -->
     <!-- ======================== -->
-    <section id="viewWelcome" class="flex flex-1 flex-col justify-between px-6 py-7 film-grain">
+    <section id="viewIntroRules" class="flex flex-1 flex-col justify-between px-6 py-7 film-grain">
       <div class="flex items-center justify-between">
-        <div id="secretResetWelcome" class="flex cursor-pointer select-none items-center gap-2">
+        <div id="secretResetIntro" class="flex cursor-pointer select-none items-center gap-2">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-200/30 bg-amber-200/10 text-[#e6c27a]">
             <i data-lucide="aperture" class="h-4 w-4"></i>
           </span>
           <span class="text-xs font-medium uppercase tracking-[0.2em] text-[#a69d8f]">Roll Sekali Pakai</span>
         </div>
-
+        <div class="flex items-center gap-1.5" aria-label="Slide 1 dari 2">
+          <span class="h-1.5 w-5 rounded-full bg-[#e6c27a]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
+        </div>
       </div>
 
-      <div class="my-auto py-5 text-center">
+      <div class="my-auto py-6 text-center">
+        <p id="introDate" class="mb-2 text-xs uppercase tracking-[0.22em] text-[#e6c27a]/90">04 April 2027</p>
+        <h1 id="introEventTitle" class="font-serif-display text-4xl font-medium leading-tight tracking-tight text-[#f7f3eb]">
+          Pernikahan Arazy &amp; Fitri
+        </h1>
+        <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[#a69d8f]">
+          Sebelum mulai memotret, ini beberapa ide momen seru yang bisa kamu abadikan untuk kami.
+        </p>
+
+        <!-- Focused 5 Optional Photo Rules Card -->
+        <div class="mx-auto mt-7 w-full max-w-xs rounded-2xl border border-amber-200/20 bg-gradient-to-b from-[#1d1a15] to-[#13110e] p-5 text-left shadow-2xl">
+          <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-2.5">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#e6c27a]">Ide Foto</p>
+            <span class="rounded-full bg-white/5 px-2.5 py-0.5 text-[10px] font-medium text-[#d5cbbd]">Bebas / Opsional</span>
+          </div>
+          <ol class="space-y-3 text-sm text-[#f7f3eb]">
+            <li class="flex items-center gap-3">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6c27a]/15 font-mono-film text-[11px] font-bold text-[#e6c27a]">1</span>
+              <span>Foto <em>candid</em> pengantin</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6c27a]/15 font-mono-film text-[11px] font-bold text-[#e6c27a]">2</span>
+              <span>Foto dekorasi &amp; suasana acara</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6c27a]/15 font-mono-film text-[11px] font-bold text-[#e6c27a]">3</span>
+              <span>Foto <em>selfie</em> terbaikmu</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6c27a]/15 font-mono-film text-[11px] font-bold text-[#e6c27a]">4</span>
+              <span>Foto bareng keluarga atau teman</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6c27a]/15 font-mono-film text-[11px] font-bold text-[#e6c27a]">5</span>
+              <span>Momen lucu atau tak terduga</span>
+            </li>
+          </ol>
+          <p class="mt-4 border-t border-white/10 pt-3 text-center text-[11px] leading-relaxed text-[#a69d8f]">
+            Tidak wajib diikuti semua — abadikan momen favoritmu saja!
+          </p>
+        </div>
+
+        <button
+          id="btnNextToWelcome"
+          type="button"
+          class="mx-auto mt-7 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#e6c27a] px-5 py-3.5 text-sm font-semibold text-[#15120d] shadow-lg shadow-amber-900/20 transition hover:bg-[#edd091] active:scale-[0.98]"
+        >
+          <span>Lanjut ke Kamera</span>
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 text-[11px] text-[#8d8476]">
+        <span>Tanpa install aplikasi</span>
+        <span>•</span>
+        <span>Jatah 24 foto per tamu</span>
+      </div>
+    </section>
+
+    <!-- ======================== -->
+    <!-- SLIDE 2: CHECK-IN & MENU -->
+    <!-- ======================== -->
+    <section id="viewWelcome" class="hidden flex-1 flex-col justify-between px-6 py-7 film-grain">
+      <div class="flex items-center justify-between">
+        <button id="btnBackToIntro" type="button" class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-[#e6c27a] transition hover:bg-white/10">
+          <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
+          <span>Ide Foto</span>
+        </button>
+        <div id="secretResetWelcome" class="flex cursor-pointer select-none items-center gap-1.5" aria-label="Slide 2 dari 2">
+          <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
+          <span class="h-1.5 w-5 rounded-full bg-[#e6c27a]"></span>
+        </div>
+      </div>
+
+      <div class="my-auto py-6 text-center">
         <p id="welcomeDate" class="mb-2 text-xs uppercase tracking-[0.22em] text-[#e6c27a]/90">04 April 2027</p>
         <h1 id="welcomeEventTitle" class="font-serif-display text-4xl font-medium leading-tight tracking-tight text-[#f7f3eb]">
           Pernikahan Arazy &amp; Fitri
         </h1>
         <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[#a69d8f]">
-          Bantu kami mengabadikan momen dari sudut pandangmu. Kamu mendapat satu roll film berisi <strong id="welcomeShotCount" class="font-semibold text-[#f7f3eb]">24 foto</strong> yang otomatis masuk ke album bersama.
+          Kamu mendapat satu roll film berisi <strong id="welcomeShotCount" class="font-semibold text-[#f7f3eb]">24 foto</strong> yang otomatis tersimpan di album bersama.
         </p>
 
         <!-- Minimal disposable camera illustration card -->
-        <div class="mx-auto mt-5 w-full max-w-xs rounded-2xl border border-amber-200/20 bg-gradient-to-b from-[#1f1c17] to-[#14120f] p-4 shadow-2xl">
+        <div class="mx-auto mt-6 w-full max-w-xs rounded-2xl border border-amber-200/20 bg-gradient-to-b from-[#1f1c17] to-[#14120f] p-4 shadow-2xl">
           <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-[#a69d8f]">
             <span class="font-mono-film text-[#e6c27a]">ISO 400</span>
             <span id="welcomeModeBadge" class="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] text-emerald-300">Terhubung ke Album</span>
@@ -193,22 +270,7 @@
           </div>
         </div>
 
-        <!-- 5 Optional Photo Rules -->
-        <div class="mx-auto mt-4 w-full max-w-xs rounded-2xl border border-white/10 bg-[#15130f]/90 p-3.5 text-left">
-          <div class="mb-2 flex items-center justify-between">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e6c27a]">Ide Foto</p>
-            <span class="text-[10px] text-[#8d8476]">Bebas / Opsional</span>
-          </div>
-          <ol class="space-y-1 text-[11.5px] leading-snug text-[#d5cbbd]">
-            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">1.</span><span>Foto <em>candid</em> pengantin</span></li>
-            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">2.</span><span>Foto dekorasi &amp; suasana acara</span></li>
-            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">3.</span><span>Foto <em>selfie</em> terbaikmu</span></li>
-            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">4.</span><span>Foto bareng keluarga atau teman</span></li>
-            <li class="flex items-start gap-2"><span class="font-mono-film text-[10px] text-[#e6c27a]/90">5.</span><span>Momen lucu atau tak terduga</span></li>
-          </ol>
-        </div>
-
-        <form id="formCheckIn" class="mx-auto mt-5 max-w-xs space-y-3 text-left">
+        <form id="formCheckIn" class="mx-auto mt-6 max-w-xs space-y-3 text-left">
           <label for="inputGuestName" class="block text-xs font-medium text-[#d5cbbd]">Namamu (akan muncul di nama file foto)</label>
           <input
             id="inputGuestName"
@@ -281,7 +343,7 @@
           </div>
           <p class="text-sm font-medium text-[#f7f3eb]">Kamera belum aktif di browser ini</p>
           <p id="cameraFallbackMsg" class="mt-1.5 max-w-xs text-xs leading-relaxed text-[#a69d8f]">
-            Kamu tetap bisa mengunggah foto dari galeri HP, atau menguji tampilan roll film dengan tombol jepret simulasi.
+            Izinkan akses kamera di browser HP untuk mulai memotret, atau uji tampilan roll film dengan tombol jepret simulasi.
           </p>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
             <button id="btnRetryCamera" type="button" class="rounded-lg bg-[#e6c27a] px-3.5 py-2 text-xs font-semibold text-[#15120d]">
@@ -354,16 +416,10 @@
           <span class="shutter-inner"></span>
         </button>
 
-        <!-- Right action cluster: Upload & Flip camera -->
-        <div class="flex items-center gap-2">
-          <input id="fileInputGallery" type="file" accept="image/*" class="hidden" />
-          <button id="btnUploadGallery" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#f7f3eb] transition hover:bg-white/10 active:scale-95" title="Unggah dari galeri">
-            <i data-lucide="image-plus" class="h-4 w-4"></i>
-          </button>
-          <button id="btnSwitchCam" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#f7f3eb] transition hover:bg-white/10 active:scale-95" title="Putar kamera">
-            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
-          </button>
-        </div>
+        <!-- Flip camera button (balanced with left Album button) -->
+        <button id="btnSwitchCam" type="button" class="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#f7f3eb] transition hover:bg-white/10 active:scale-95" title="Putar kamera" aria-label="Putar kamera">
+          <i data-lucide="refresh-cw" class="h-5 w-5"></i>
+        </button>
       </div>
     </section>
 
@@ -418,7 +474,7 @@
           <i data-lucide="film" class="h-5 w-5"></i>
         </div>
         <p id="albumEmptyTitle" class="text-sm font-medium text-[#f7f3eb]">Belum ada foto di roll kamu</p>
-        <p id="albumEmptyDesc" class="mt-1 max-w-xs text-xs text-[#a69d8f]">Kembali ke kamera untuk mulai memotret atau unggah foto dari galeri HP.</p>
+        <p id="albumEmptyDesc" class="mt-1 max-w-xs text-xs text-[#a69d8f]">Kembali ke kamera untuk mulai memotret momen terbaik hari ini.</p>
       </div>
     </section>
 
@@ -488,9 +544,9 @@
       dateStamp: true
     };
 
-    const MAX_DIMENSION = 1600;
-    const JPEG_QUALITY = 0.78;
-    const MAX_RETRIES = 2;
+    const MAX_DIMENSION = 1280;
+    const JPEG_QUALITY = 0.72;
+    const MAX_RETRIES = 3;
 
     const FILM_FILTERS = [
       { id: 'glow', name: 'Glow', css: 'filter-glow', desc: 'Mulus, cerah & merona', swatch: 'linear-gradient(135deg,#fff1f2,#fbcfe8,#fde68a)' },
@@ -505,10 +561,14 @@
     // =========================================================================
     // STATE (In-memory + safe localStorage persistence)
     // =========================================================================
-    const STORAGE_KEY_SESSION = 'wedding_cam_session_v1';
+    const STORAGE_KEY_META = 'wedding_cam_meta_v2';
+    const STORAGE_KEY_SESSION = 'wedding_cam_session_v2';
 
     let config = loadConfig();
     let guestName = '';
+    let shotsTaken = 0; // Persisted independently so 24-shot lock NEVER breaks on iOS Safari
+    let uploadQueue = [];
+    let isUploadingQueue = false;
     let selectedFilter = 'glow';
     let facingMode = 'environment';
     let mediaStream = null;
@@ -536,23 +596,69 @@
 
     function loadSession() {
       try {
+        const metaRaw = safeGet(STORAGE_KEY_META);
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw);
+          if (meta.guestName) guestName = meta.guestName;
+          if (typeof meta.shotsTaken === 'number' && meta.shotsTaken >= 0) {
+            shotsTaken = meta.shotsTaken;
+          }
+        }
+      } catch (e) {}
+
+      try {
         const raw = safeGet(STORAGE_KEY_SESSION);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.guestName) guestName = parsed.guestName;
-        if (Array.isArray(parsed.photos)) photos = parsed.photos;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!guestName && parsed.guestName) guestName = parsed.guestName;
+          if (Array.isArray(parsed.photos)) photos = parsed.photos;
+          if (photos.length > shotsTaken) shotsTaken = photos.length;
+        }
       } catch (e) {}
     }
 
+    function saveMeta() {
+      safeSet(STORAGE_KEY_META, JSON.stringify({
+        guestName,
+        shotsTaken
+      }));
+    }
+
     function saveSession() {
+      // Always persist tiny counter + name first (never hits 5MB quota on iOS Safari)
+      saveMeta();
       try {
+        // Save lightweight records (drop heavy base64 once uploaded so storage never overflows)
+        const lightPhotos = photos.slice(0, config.maxShots).map((p) => ({
+          id: p.id,
+          shotNumber: p.shotNumber,
+          dataUrl: p.thumbUrl || p.dataUrl,
+          thumbUrl: p.thumbUrl || '',
+          filter: p.filter,
+          sizeBytes: p.sizeBytes,
+          fileName: p.fileName,
+          createdAt: p.createdAt,
+          status: p.status === 'uploading' ? 'pending' : p.status,
+          viewUrl: p.viewUrl || ''
+        }));
         safeSet(STORAGE_KEY_SESSION, JSON.stringify({
           guestName,
-          photos: photos.slice(0, 30)
+          photos: lightPhotos
         }));
       } catch (e) {
-        // Fallback if quota exceeded: keep state in memory
+        // Even if thumbnail cache is full, shotsTaken lock stays 100% intact in STORAGE_KEY_META
       }
+    }
+
+    function createMiniThumb(sourceCanvas) {
+      const tw = 240;
+      const ratio = sourceCanvas.height / Math.max(1, sourceCanvas.width);
+      const th = Math.max(1, Math.round(tw * ratio));
+      const t = document.createElement('canvas');
+      t.width = tw;
+      t.height = th;
+      t.getContext('2d').drawImage(sourceCanvas, 0, 0, tw, th);
+      return t.toDataURL('image/jpeg', 0.6);
     }
 
     // =========================================================================
@@ -620,7 +726,7 @@
     }
 
     function showView(viewId) {
-      ['viewWelcome', 'viewCamera', 'viewAlbum'].forEach((id) => {
+      ['viewIntroRules', 'viewWelcome', 'viewCamera', 'viewAlbum'].forEach((id) => {
         const node = el(id);
         if (id === viewId) {
           node.classList.remove('hidden');
@@ -634,9 +740,11 @@
     }
 
     function syncUI() {
-      const remaining = Math.max(0, config.maxShots - photos.length);
+      const remaining = Math.max(0, config.maxShots - shotsTaken);
 
       el('welcomeEventTitle').textContent = config.eventTitle;
+      el('introEventTitle').textContent = config.eventTitle;
+      el('introDate').textContent = config.eventDate;
       el('welcomeDate').textContent = config.eventDate;
       el('welcomeShotCount').textContent = config.maxShots + ' foto';
       el('welcomeCardCounter').textContent = String(remaining);
@@ -662,7 +770,6 @@
       // Shutter & roll finished overlay
       const finished = remaining <= 0;
       el('btnShutter').disabled = finished;
-      el('btnUploadGallery').disabled = finished;
       el('rollFinishedOverlay').classList.toggle('hidden', !finished);
       el('rollFinishedOverlay').classList.toggle('flex', finished);
 
@@ -852,7 +959,7 @@
       loading.classList.remove('flex');
       strip.classList.remove('hidden');
       strip.classList.add('flex');
-      el('albumStats').textContent = photos.length + ' / ' + config.maxShots + ' foto';
+      el('albumStats').textContent = shotsTaken + ' / ' + config.maxShots + ' foto';
       const totalBytes = photos.reduce((sum, p) => sum + (p.sizeBytes || 0), 0);
       el('totalSizeBadge').textContent = formatBytes(totalBytes);
 
@@ -862,7 +969,7 @@
         empty.classList.remove('hidden');
         empty.classList.add('flex');
         el('albumEmptyTitle').textContent = 'Belum ada foto di roll kamu';
-        el('albumEmptyDesc').textContent = 'Kembali ke kamera untuk mulai memotret atau unggah foto dari galeri HP.';
+        el('albumEmptyDesc').textContent = 'Kembali ke kamera untuk mulai memotret momen terbaik hari ini.';
         return;
       }
 
@@ -913,7 +1020,7 @@
         vid.classList.add('hidden');
         fallback.classList.remove('hidden');
         fallback.classList.add('flex');
-        el('cameraFallbackMsg').textContent = 'Browser ini tidak mendukung akses kamera langsung. Gunakan tombol Unggah dari Galeri atau Foto Uji Coba.';
+        el('cameraFallbackMsg').textContent = 'Browser ini tidak mendukung akses kamera langsung. Coba buka lewat Chrome/Safari versi terbaru.';
         return;
       }
 
@@ -935,7 +1042,7 @@
         vid.classList.add('hidden');
         fallback.classList.remove('hidden');
         fallback.classList.add('flex');
-        el('cameraFallbackMsg').textContent = 'Izin kamera ditolak atau tidak tersedia. Kamu tetap bisa mengunggah foto dari galeri atau mencoba foto uji coba.';
+        el('cameraFallbackMsg').textContent = 'Izin kamera ditolak atau tidak tersedia. Pastikan izin kamera aktif di pengaturan browser HP.';
       }
     }
 
@@ -1054,17 +1161,25 @@
       applyCanvasFilter(ctx, w, h, selectedFilter);
 
       const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-      return { dataUrl, sizeBytes: estimateBase64Bytes(dataUrl) };
+      const thumbUrl = createMiniThumb(canvas);
+      return { dataUrl, thumbUrl, sizeBytes: estimateBase64Bytes(dataUrl) };
     }
 
-    function addPhotoRecord(dataUrl, sizeBytes) {
-      const shotNumber = photos.length + 1;
+    function addPhotoRecord(dataUrl, sizeBytes, thumbUrl) {
+      if (shotsTaken >= config.maxShots) {
+        syncUI();
+        showToast('Jatah 24 foto kamu sudah habis!');
+        return;
+      }
+      shotsTaken += 1;
+      const shotNumber = shotsTaken;
       const cleanGuest = sanitizeFilenamePart(guestName);
       const fileName = `${cleanGuest}_${String(shotNumber).padStart(2, '0')}_${selectedFilter}.jpg`;
       const record = {
         id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         shotNumber,
         dataUrl,
+        thumbUrl: thumbUrl || '',
         filter: selectedFilter,
         sizeBytes,
         fileName,
@@ -1079,14 +1194,14 @@
       if (!el('viewAlbum').classList.contains('hidden')) renderAlbum();
 
       if (isConnectedToDrive()) {
-        uploadPhotoToDrive(record, 0);
+        enqueueUpload(record);
       } else {
         showToast(`Tersimpan di sesi lokal (${formatBytes(sizeBytes)})`);
       }
     }
 
     async function captureFromVideo() {
-      if (isCapturing || photos.length >= config.maxShots) return;
+      if (isCapturing || shotsTaken >= config.maxShots) { syncUI(); return; }
       const vid = el('cameraVideo');
       if (!mediaStream || !vid.videoWidth) {
         captureDemoSnapshot();
@@ -1098,7 +1213,7 @@
 
       try {
         const result = processImageSourceToCompressedJpeg(vid, vid.videoWidth, vid.videoHeight, facingMode === 'user');
-        addPhotoRecord(result.dataUrl, result.sizeBytes);
+        addPhotoRecord(result.dataUrl, result.sizeBytes, result.thumbUrl);
       } catch (err) {
         showToast('Gagal memproses foto. Coba lagi.');
       } finally {
@@ -1107,7 +1222,7 @@
     }
 
     function captureDemoSnapshot() {
-      if (photos.length >= config.maxShots) return;
+      if (shotsTaken >= config.maxShots) { syncUI(); return; }
       triggerFlashAndSound();
 
       const canvas = document.createElement('canvas');
@@ -1148,7 +1263,7 @@
 
       applyCanvasFilter(ctx, canvas.width, canvas.height, selectedFilter);
       const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-      addPhotoRecord(dataUrl, estimateBase64Bytes(dataUrl));
+      addPhotoRecord(dataUrl, estimateBase64Bytes(dataUrl), createMiniThumb(canvas));
     }
 
     function triggerFlashAndSound() {
@@ -1159,72 +1274,82 @@
       flash.classList.add('flash-active');
     }
 
-    function handleGalleryFile(file) {
-      if (!file || photos.length >= config.maxShots) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          triggerFlashAndSound();
-          const result = processImageSourceToCompressedJpeg(img, img.naturalWidth, img.naturalHeight, false);
-          addPhotoRecord(result.dataUrl, result.sizeBytes);
-        };
-        img.onerror = () => showToast('File gambar tidak bisa dibaca.');
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+    // =========================================================================
+    // SEQUENTIAL UPLOAD QUEUE TO GOOGLE APPS SCRIPT (Anti-Drop & Lebih Cepat)
+    // =========================================================================
+    function enqueueUpload(record) {
+      if (!isConnectedToDrive()) return;
+      if (!uploadQueue.some((item) => item.id === record.id)) {
+        uploadQueue.push(record);
+      }
+      drainUploadQueue();
     }
 
-    // =========================================================================
-    // UPLOAD TO GOOGLE APPS SCRIPT WITH RETRY
-    // =========================================================================
-    async function uploadPhotoToDrive(record, attempt) {
-      if (!isConnectedToDrive()) return;
+    async function drainUploadQueue() {
+      if (isUploadingQueue) return;
+      isUploadingQueue = true;
 
-      record.status = 'uploading';
+      while (uploadQueue.length > 0) {
+        const record = uploadQueue.shift();
+        if (!record || record.status === 'uploaded') continue;
+        await uploadSingleWithRetry(record);
+      }
+
+      isUploadingQueue = false;
       syncUI();
       if (!el('viewAlbum').classList.contains('hidden')) renderAlbum();
+    }
 
-      try {
-        // Menggunakan Content-Type text/plain agar Google Apps Script tidak memblokir preflight OPTIONS
-        const res = await fetch(config.scriptUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            guestName,
-            fileName: record.fileName,
-            shotNumber: record.shotNumber,
-            filter: record.filter,
-            mimeType: 'image/jpeg',
-            imageBase64: record.dataUrl,
-            timestamp: record.createdAt
-          })
-        });
-
-        const text = await res.text();
-        let data = {};
-        try { data = JSON.parse(text); } catch (e) {}
-
-        if (!res.ok || data.ok === false) {
-          throw new Error(data.error || 'Gagal mengunggah ke Apps Script');
-        }
-
-        record.status = 'uploaded';
-        if (data.viewUrl) record.viewUrl = data.viewUrl;
-        saveSession();
+    async function uploadSingleWithRetry(record) {
+      for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        record.status = 'uploading';
         syncUI();
         if (!el('viewAlbum').classList.contains('hidden')) renderAlbum();
-        showToast(`Foto #${record.shotNumber} tersimpan di Google Drive`);
-      } catch (err) {
-        if (attempt < MAX_RETRIES) {
-          const delay = 1400 * (attempt + 1);
-          setTimeout(() => uploadPhotoToDrive(record, attempt + 1), delay);
-        } else {
-          record.status = 'failed';
+
+        try {
+          const res = await fetch(config.scriptUrl.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              guestName,
+              fileName: record.fileName,
+              shotNumber: record.shotNumber,
+              filter: record.filter,
+              mimeType: 'image/jpeg',
+              imageBase64: record.dataUrl,
+              timestamp: record.createdAt
+            })
+          });
+
+          const text = await res.text();
+          let data = {};
+          try { data = JSON.parse(text); } catch (e) {}
+
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || 'Gagal mengunggah ke Apps Script');
+          }
+
+          record.status = 'uploaded';
+          if (data.viewUrl) record.viewUrl = data.viewUrl;
+          // Once uploaded safely to Drive, use tiny thumb for local storage so iPhone never hits 5MB limit
+          if (record.thumbUrl) {
+            record.dataUrl = record.thumbUrl;
+          }
           saveSession();
           syncUI();
           if (!el('viewAlbum').classList.contains('hidden')) renderAlbum();
-          showToast(`Foto #${record.shotNumber} gagal terkirim. Ketuk Sinkronkan.`);
+          showToast(`Foto #${record.shotNumber} terkirim ke album!`);
+          return;
+        } catch (err) {
+          if (attempt < MAX_RETRIES) {
+            await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+          } else {
+            record.status = 'failed';
+            saveSession();
+            syncUI();
+            if (!el('viewAlbum').classList.contains('hidden')) renderAlbum();
+            showToast(`Foto #${record.shotNumber} gagal terkirim. Ketuk Sinkronkan.`);
+          }
         }
       }
     }
@@ -1236,13 +1361,11 @@
       }
       const targets = photos.filter((p) => p.status === 'failed' || p.status === 'pending' || p.status === 'demo');
       if (targets.length === 0) {
-        showToast('Semua foto sudah tersinkronisasi.');
+        showToast('Semua foto sudah terkirim ke album.');
         return;
       }
-      showToast(`Mengirim ulang ${targets.length} foto...`);
-      targets.forEach((p, idx) => {
-        setTimeout(() => uploadPhotoToDrive(p, 0), idx * 450);
-      });
+      showToast(`Mengirim ulang ${targets.length} foto secara berurutan...`);
+      targets.forEach((p) => enqueueUpload(p));
     }
 
     // =========================================================================
@@ -1361,6 +1484,14 @@
       renderFilterStrip();
       syncUI();
 
+      // Slide 1 <-> Slide 2 navigation
+      el('btnNextToWelcome').addEventListener('click', () => {
+        showView('viewWelcome');
+      });
+      el('btnBackToIntro').addEventListener('click', () => {
+        showView('viewIntroRules');
+      });
+
       // Welcome form
       el('formCheckIn').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1421,13 +1552,6 @@
         facingMode = facingMode === 'environment' ? 'user' : 'environment';
         startCamera();
       });
-      el('btnUploadGallery').addEventListener('click', () => el('fileInputGallery').click());
-      el('fileInputGallery').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handleGalleryFile(e.target.files[0]);
-          e.target.value = '';
-        }
-      });
 
       // Queue & sync
       el('btnQueueStatus').addEventListener('click', () => {
@@ -1459,6 +1583,7 @@
           if (window.lucide) lucide.createIcons();
         }
       }
+      el('secretResetIntro').addEventListener('click', handleSecretResetTap);
       el('secretResetWelcome').addEventListener('click', handleSecretResetTap);
       el('camEventTitle').addEventListener('click', handleSecretResetTap);
 
@@ -1469,14 +1594,19 @@
 
       el('btnConfirmReset').addEventListener('click', () => {
         photos = [];
+        uploadQueue = [];
         guestName = '';
-        try { window.localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
+        shotsTaken = 0;
+        try {
+          window.localStorage.removeItem(STORAGE_KEY_META);
+          window.localStorage.removeItem(STORAGE_KEY_SESSION);
+        } catch (e) {}
         el('resetModal').classList.add('hidden');
         el('resetModal').classList.remove('flex');
         stopCamera();
         renderAlbum();
         syncUI();
-        showView('viewWelcome');
+        showView('viewIntroRules');
         showToast('Sesi direset! Siap mulai dengan 24 foto baru.');
       });
 
