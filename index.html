@@ -209,6 +209,14 @@
             <span>Ambil Kameramu</span>
           </button>
         </form>
+        <button
+          id="btnOpenAlbumFromWelcome"
+          type="button"
+          class="mx-auto mt-3 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-white/5 px-5 py-3 text-xs font-semibold text-[#e6c27a] transition hover:bg-amber-200/10 active:scale-[0.98]"
+        >
+          <i data-lucide="images" class="h-4 w-4"></i>
+          <span>Lihat Album Bersama</span>
+        </button>
       </div>
 
       <div class="flex items-center justify-center gap-3 text-[11px] text-[#8d8476]">
@@ -350,7 +358,7 @@
         <div class="flex items-center justify-between px-4 py-3">
           <button id="btnBackToCam" type="button" class="flex items-center gap-1.5 text-sm font-medium text-[#e6c27a]">
             <i data-lucide="chevron-left" class="h-4 w-4"></i>
-            <span>Kamera</span>
+            <span id="albumBackLabel">Kamera</span>
           </button>
           <div class="text-center">
             <p class="text-xs font-semibold text-[#f7f3eb]">Album Pernikahan</p>
@@ -370,18 +378,7 @@
         </div>
       </header>
 
-      <!-- Shared Drive Folder link banner -->
-      <div id="driveBanner" class="hidden mx-4 mt-4 rounded-xl border border-amber-200/20 bg-gradient-to-r from-[#211d15] to-[#171410] p-3.5">
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-xs font-semibold text-[#e6c27a]">Album Bersama (Google Drive)</p>
-            <p class="mt-0.5 text-[11px] text-[#a69d8f]">Lihat semua foto dari seluruh tamu yang sudah terunggah.</p>
-          </div>
-          <a id="driveFolderAnchor" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg bg-[#e6c27a] px-3 py-1.5 text-xs font-semibold text-[#15120d]">
-            Buka Drive
-          </a>
-        </div>
-      </div>
+
 
       <!-- Compression info strip (Mine tab only) -->
       <div id="mineSizeStrip" class="hidden mx-4 mt-3 items-center justify-between rounded-xl border border-white/10 bg-[#15130f] px-3.5 py-2.5 text-[11px] text-[#a69d8f]">
@@ -501,6 +498,7 @@
     let activeLightboxId = null;
     let activeLightboxShared = null;
     let albumTab = 'shared';
+    let albumReturnTo = 'camera';
     let sharedPhotos = [];
     let sharedLoading = false;
     let sharedError = '';
@@ -682,15 +680,7 @@
         badgeCount.classList.add('hidden');
       }
 
-      // Drive folder banner in album
-      const driveUrl = (config.driveFolderUrl || '').trim();
-      const driveBanner = el('driveBanner');
-      if (driveUrl && /^https:\/\//i.test(driveUrl)) {
-        el('driveFolderAnchor').href = driveUrl;
-        driveBanner.classList.remove('hidden');
-      } else {
-        driveBanner.classList.add('hidden');
-      }
+
 
       // Live filter class
       const vid = el('cameraVideo');
@@ -1218,12 +1208,13 @@
       activeLightboxId = null;
       activeLightboxShared = p;
       const who = parseGuestLabel(p.name, p.description);
-      el('lbImage').src = p.thumbUrl;
+      const hiResUrl = p.id ? ('https://drive.google.com/thumbnail?id=' + p.id + '&sz=w1600') : p.thumbUrl;
+      el('lbImage').src = hiResUrl;
       el('lbTitle').textContent = who;
       el('lbMeta').textContent = p.name || 'Album Bersama';
-      el('lbStatus').textContent = 'Foto dari Album Google Drive';
+      el('lbStatus').textContent = 'Foto dari Album Bersama';
       el('btnDeletePhoto').classList.add('hidden');
-      el('btnDownloadPhoto').innerHTML = '<i data-lucide="external-link" class="h-3.5 w-3.5"></i><span>Buka di Drive</span>';
+      el('btnDownloadPhoto').innerHTML = '<i data-lucide="download" class="h-3.5 w-3.5"></i><span>Unduh Foto</span>';
       el('lightboxModal').classList.remove('hidden');
       el('lightboxModal').classList.add('flex');
       if (window.lucide) lucide.createIcons();
@@ -1260,9 +1251,40 @@
       el('lightboxModal').classList.remove('flex');
     }
 
-    function downloadActivePhoto() {
-      if (activeLightboxShared && activeLightboxShared.viewUrl) {
-        window.open(activeLightboxShared.viewUrl, '_blank', 'noopener,noreferrer');
+    async function downloadActivePhoto() {
+      if (activeLightboxShared && activeLightboxShared.id) {
+        const btn = el('btnDownloadPhoto');
+        const prevHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>Mengunduh...</span>';
+        try {
+          const url = config.scriptUrl.trim() + '?action=download&id=' + encodeURIComponent(activeLightboxShared.id) + '&t=' + Date.now();
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data || !data.ok || !data.dataBase64) {
+            throw new Error((data && data.error) || 'Gagal mengunduh');
+          }
+          const mime = data.mimeType || 'image/jpeg';
+          const byteChars = atob(data.dataBase64);
+          const byteNumbers = new Array(byteChars.length);
+          for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+          const blob = new Blob([new Uint8Array(byteNumbers)], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = data.fileName || activeLightboxShared.name || 'foto_pernikahan.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+          showToast('Foto berhasil diunduh!');
+        } catch (err) {
+          showToast('Gagal mengunduh. Pastikan Code.gs terbaru sudah di-deploy ulang.');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml;
+          if (window.lucide) lucide.createIcons();
+        }
         return;
       }
       const p = photos.find((item) => item.id === activeLightboxId);
@@ -1313,21 +1335,36 @@
         stopCamera();
         showView('viewWelcome');
       });
+      el('btnOpenAlbumFromWelcome').addEventListener('click', () => {
+        stopCamera();
+        albumReturnTo = 'welcome';
+        el('albumBackLabel').textContent = 'Kembali';
+        showView('viewAlbum');
+        setAlbumTab('shared');
+      });
       el('btnOpenAlbum').addEventListener('click', () => {
         stopCamera();
+        albumReturnTo = 'camera';
+        el('albumBackLabel').textContent = 'Kamera';
         showView('viewAlbum');
         setAlbumTab('shared');
       });
       el('btnOpenAlbumFromOverlay').addEventListener('click', () => {
         stopCamera();
+        albumReturnTo = 'camera';
+        el('albumBackLabel').textContent = 'Kamera';
         showView('viewAlbum');
         setAlbumTab('shared');
       });
       el('tabAlbumShared').addEventListener('click', () => setAlbumTab('shared'));
       el('tabAlbumMine').addEventListener('click', () => setAlbumTab('mine'));
       el('btnBackToCam').addEventListener('click', () => {
-        showView('viewCamera');
-        startCamera();
+        if (albumReturnTo === 'welcome') {
+          showView('viewWelcome');
+        } else {
+          showView('viewCamera');
+          startCamera();
+        }
       });
 
       // Camera controls
