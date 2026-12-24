@@ -614,41 +614,6 @@
           node.classList.remove('flex');
         }
       });
-      // Hidden 5-tap reset trigger (logo di halaman awal atau judul acara di kamera)
-      let resetTapCount = 0;
-      let resetTapTimer = null;
-      function handleSecretResetTap() {
-        resetTapCount += 1;
-        clearTimeout(resetTapTimer);
-        resetTapTimer = setTimeout(() => { resetTapCount = 0; }, 2200);
-        if (resetTapCount >= 5) {
-          resetTapCount = 0;
-          el('resetModal').classList.remove('hidden');
-          el('resetModal').classList.add('flex');
-          if (window.lucide) lucide.createIcons();
-        }
-      }
-      el('secretResetWelcome').addEventListener('click', handleSecretResetTap);
-      el('camEventTitle').addEventListener('click', handleSecretResetTap);
-
-      el('btnCancelReset').addEventListener('click', () => {
-        el('resetModal').classList.add('hidden');
-        el('resetModal').classList.remove('flex');
-      });
-
-      el('btnConfirmReset').addEventListener('click', () => {
-        photos = [];
-        guestName = '';
-        try { window.localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
-        el('resetModal').classList.add('hidden');
-        el('resetModal').classList.remove('flex');
-        stopCamera();
-        renderAlbum();
-        syncUI();
-        showView('viewWelcome');
-        showToast('Sesi direset! Siap mulai dengan 24 foto baru.');
-      });
-
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1396,6 +1361,41 @@
       el('btnCloseLightbox').addEventListener('click', closeLightbox);
       el('btnDownloadPhoto').addEventListener('click', downloadActivePhoto);
       el('btnDeletePhoto').addEventListener('click', deleteActivePhoto);
+
+      // Hidden 5-tap reset trigger (logo di halaman awal atau judul acara di kamera)
+      let resetTapCount = 0;
+      let resetTapTimer = null;
+      function handleSecretResetTap() {
+        resetTapCount += 1;
+        clearTimeout(resetTapTimer);
+        resetTapTimer = setTimeout(() => { resetTapCount = 0; }, 2200);
+        if (resetTapCount >= 5) {
+          resetTapCount = 0;
+          el('resetModal').classList.remove('hidden');
+          el('resetModal').classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+      el('secretResetWelcome').addEventListener('click', handleSecretResetTap);
+      el('camEventTitle').addEventListener('click', handleSecretResetTap);
+
+      el('btnCancelReset').addEventListener('click', () => {
+        el('resetModal').classList.add('hidden');
+        el('resetModal').classList.remove('flex');
+      });
+
+      el('btnConfirmReset').addEventListener('click', () => {
+        photos = [];
+        guestName = '';
+        try { window.localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
+        el('resetModal').classList.add('hidden');
+        el('resetModal').classList.remove('flex');
+        stopCamera();
+        renderAlbum();
+        syncUI();
+        showView('viewWelcome');
+        showToast('Sesi direset! Siap mulai dengan 24 foto baru.');
+      });
 
       if (window.lucide) lucide.createIcons();
     }
