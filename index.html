@@ -60,6 +60,16 @@
       animation: flashFade 260ms ease-out forwards;
     }
 
+    /* Timer countdown pop */
+    @keyframes timerPop {
+      0% { transform: scale(1.25); opacity: 0.4; }
+      45% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.92; }
+    }
+    .timer-pop {
+      animation: timerPop 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
     /* Counter bump */
     @keyframes counterTick {
       0% { transform: translateY(-6px); opacity: 0.4; }
@@ -321,14 +331,28 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="relative flex items-center gap-2">
           <!-- Upload status pill -->
           <button id="btnQueueStatus" type="button" class="hidden items-center gap-1 rounded-full border border-amber-200/30 bg-amber-200/10 px-2.5 py-1 text-[11px] font-medium text-[#e6c27a]">
             <i data-lucide="cloud-upload" class="h-3 w-3"></i>
             <span id="queueStatusText">0</span>
           </button>
 
+          <!-- Self-timer selector button -->
+          <button id="btnTimer" type="button" class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#f7f3eb] transition hover:bg-white/20" aria-label="Atur timer foto">
+            <i data-lucide="timer" class="h-3.5 w-3.5 text-[#e6c27a]"></i>
+            <span id="timerLabel" class="font-mono-film">Off</span>
+          </button>
 
+          <!-- Self-timer options popover -->
+          <div id="timerMenu" class="hidden absolute right-0 top-10 z-30 flex items-center gap-1 rounded-xl border border-amber-200/25 bg-[#171512]/95 p-1.5 shadow-2xl backdrop-blur-md">
+            <button type="button" data-timer="0" class="rounded-lg px-2 py-1 text-[11px] font-semibold transition">Off</button>
+            <button type="button" data-timer="1" class="rounded-lg px-2 py-1 font-mono-film text-[11px] font-semibold transition">1d</button>
+            <button type="button" data-timer="3" class="rounded-lg px-2 py-1 font-mono-film text-[11px] font-semibold transition">3d</button>
+            <button type="button" data-timer="5" class="rounded-lg px-2 py-1 font-mono-film text-[11px] font-semibold transition">5d</button>
+            <button type="button" data-timer="10" class="rounded-lg px-2 py-1 font-mono-film text-[11px] font-semibold transition">10d</button>
+            <button type="button" data-timer="15" class="rounded-lg px-2 py-1 font-mono-film text-[11px] font-semibold transition">15d</button>
+          </div>
         </div>
       </header>
 
@@ -378,6 +402,16 @@
         <div class="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-xl border border-amber-200/25 bg-black/70 px-3 py-1.5 backdrop-blur-md">
           <span class="font-mono-film text-[10px] uppercase tracking-wider text-[#a69d8f]">Sisa</span>
           <span id="shotCounterNum" class="font-mono-film text-xl font-bold leading-none text-[#e6c27a]">24</span>
+        </div>
+
+        <!-- Timer countdown overlay -->
+        <div id="timerCountdownOverlay" class="hidden absolute inset-0 z-20 flex-col items-center justify-center bg-black/35 backdrop-blur-[1px]">
+          <div class="flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#e6c27a]/70 bg-black/55 shadow-2xl">
+            <span id="timerCountdownNum" class="font-mono-film text-6xl font-bold leading-none text-[#e6c27a]">3</span>
+          </div>
+          <button id="btnCancelTimer" type="button" class="mt-4 rounded-full border border-white/25 bg-black/65 px-4 py-1.5 text-xs font-medium text-[#f7f3eb] transition hover:bg-black/85">
+            Batal
+          </button>
         </div>
 
         <!-- Roll finished overlay -->
@@ -581,6 +615,9 @@
     let sharedLoading = false;
     let sharedError = '';
     let isCapturing = false;
+    let selectedTimerSec = 0; // 0 = Off, 1, 3, 5, 10, 15
+    let timerIntervalId = null;
+    let timerRemaining = 0;
     let toastTimer = null;
 
     function safeGet(key) {
@@ -684,6 +721,25 @@
       } catch (e) {}
     }
 
+    function playTimerTickSound(finalTick = false) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(finalTick ? 980 : 660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 160);
+      } catch (e) {}
+    }
+
     // =========================================================================
     // UI HELPERS
     // =========================================================================
@@ -772,6 +828,25 @@
       el('btnShutter').disabled = finished;
       el('rollFinishedOverlay').classList.toggle('hidden', !finished);
       el('rollFinishedOverlay').classList.toggle('flex', finished);
+
+      // Timer pill UI
+      const timerLabel = el('timerLabel');
+      const btnTimer = el('btnTimer');
+      if (timerLabel && btnTimer) {
+        timerLabel.textContent = selectedTimerSec > 0 ? selectedTimerSec + 'd' : 'Off';
+        btnTimer.className = selectedTimerSec > 0
+          ? 'inline-flex items-center gap-1 rounded-full border border-[#e6c27a]/60 bg-[#e6c27a]/15 px-2.5 py-1 text-[11px] font-medium text-[#e6c27a] transition hover:bg-[#e6c27a]/25'
+          : 'inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#f7f3eb] transition hover:bg-white/20';
+      }
+      const timerMenu = el('timerMenu');
+      if (timerMenu) {
+        timerMenu.querySelectorAll('button[data-timer]').forEach((b) => {
+          const v = parseInt(b.dataset.timer, 10);
+          b.className = v === selectedTimerSec
+            ? 'rounded-lg bg-[#e6c27a] px-2 py-1 text-[11px] font-semibold text-[#15120d] transition' + (v > 0 ? ' font-mono-film' : '')
+            : 'rounded-lg px-2 py-1 text-[11px] font-medium text-[#d5cbbd] transition hover:bg-white/10' + (v > 0 ? ' font-mono-film' : '');
+        });
+      }
 
       // Date stamp preview
       el('dateStampPreview').textContent = getDateStampText();
@@ -1046,7 +1121,69 @@
       }
     }
 
+    function cancelTimerCountdown() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+      timerRemaining = 0;
+      const ov = el('timerCountdownOverlay');
+      if (ov) {
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      }
+    }
+
+    function updateCountdownDisplay(num) {
+      const numEl = el('timerCountdownNum');
+      if (!numEl) return;
+      numEl.textContent = String(num);
+      numEl.classList.remove('timer-pop');
+      void numEl.offsetWidth;
+      numEl.classList.add('timer-pop');
+    }
+
+    function triggerShutterWithTimer() {
+      if (isCapturing || shotsTaken >= config.maxShots) {
+        syncUI();
+        return;
+      }
+      // Close timer popover if open
+      const menu = el('timerMenu');
+      if (menu) menu.classList.add('hidden');
+
+      // Tapping shutter again during countdown cancels it
+      if (timerIntervalId) {
+        cancelTimerCountdown();
+        return;
+      }
+
+      if (selectedTimerSec <= 0) {
+        captureFromVideo();
+        return;
+      }
+
+      timerRemaining = selectedTimerSec;
+      const ov = el('timerCountdownOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      updateCountdownDisplay(timerRemaining);
+      playTimerTickSound(timerRemaining === 1);
+
+      timerIntervalId = setInterval(() => {
+        timerRemaining -= 1;
+        if (timerRemaining <= 0) {
+          cancelTimerCountdown();
+          captureFromVideo();
+          return;
+        }
+        updateCountdownDisplay(timerRemaining);
+        playTimerTickSound(timerRemaining === 1);
+      }, 1000);
+    }
+
     function stopCamera() {
+      cancelTimerCountdown();
       if (mediaStream) {
         mediaStream.getTracks().forEach((t) => t.stop());
         mediaStream = null;
@@ -1615,7 +1752,25 @@
       });
 
       // Camera controls
-      el('btnShutter').addEventListener('click', captureFromVideo);
+      el('btnShutter').addEventListener('click', triggerShutterWithTimer);
+      el('btnCancelTimer').addEventListener('click', cancelTimerCountdown);
+      el('btnTimer').addEventListener('click', (e) => {
+        e.stopPropagation();
+        el('timerMenu').classList.toggle('hidden');
+      });
+      el('timerMenu').querySelectorAll('button[data-timer]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedTimerSec = parseInt(btn.dataset.timer, 10) || 0;
+          el('timerMenu').classList.add('hidden');
+          syncUI();
+          showToast(selectedTimerSec > 0 ? `Timer aktif: ${selectedTimerSec} detik` : 'Timer dimatikan');
+        });
+      });
+      document.addEventListener('click', () => {
+        const menu = el('timerMenu');
+        if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+      });
       el('btnTestDemoShot').addEventListener('click', captureDemoSnapshot);
       el('btnRetryCamera').addEventListener('click', startCamera);
       el('btnSwitchCam').addEventListener('click', () => {
